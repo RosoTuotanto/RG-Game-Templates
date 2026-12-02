@@ -8,14 +8,10 @@ local scene = composer.newScene()
 
 ---------------------------------------------------------------------------
 
-local previousScene
-
 function scene:show( event )
-	if event.phase == "will" then
-		-- Read the name on every visit: Composer keeps this module loaded, so a value read once would go stale.
-		previousScene = composer.getSceneName( "previous" )
+	if event.phase == "did" then
+		local previousScene = composer.getSceneName( "previous" )
 		composer.removeScene( previousScene )
-	elseif event.phase == "did" then
 		composer.gotoScene( previousScene, { params = event.params } )
 	end
 end
