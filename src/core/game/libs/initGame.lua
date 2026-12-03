@@ -125,13 +125,10 @@ function initGame.init( settings, launchParams )
 	end
 
 	---------------------------------------------------------------------------
-	-- Step #2: Debug mode browser console prints.
+	-- Step #2: Browser console prints.
 	---------------------------------------------------------------------------
 
-	-- If debug mode is active and the project is running on the
-	-- HTML5 platform then send any prints to the browser console.
-
-	if launchParams.debugMode and system.getInfo("platform") == "html5" then
+	if settings.printToBrowserConsole and system.getInfo("platform") == "html5" then
 		local _tostring = tostring
 		local _concat = table.concat
 		local _gsub = string.gsub

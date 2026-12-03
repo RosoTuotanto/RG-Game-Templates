@@ -46,6 +46,7 @@ The Core defaults. Every key has a comment in the file; this table says what eac
 | Key | What it changes |
 | --- | --- |
 | `suppressErrors` | Hides runtime errors on devices when not in debug mode. Keep it `false` while you develop. |
+| `printToBrowserConsole` | On HTML5, sends `print` output to the browser's developer console. Turn it on while you test an HTML5 build. |
 | `usesPixelArt` | Draws images with sharp pixels instead of smoothing them. |
 | `sampleImageSheetsInsideFrame` | Stops neighbouring frames of a sprite sheet or tileset from bleeding into each other. Turn it on for pixel art drawn from image sheets. |
 | `startScene` | The scene the launch screen continues to (`"menu"`). |
@@ -85,14 +86,14 @@ return {
 
 ### data/launchParams.json
 
-Your PERSONAL testing flags. This file is gitignored and excluded from builds: it never affects anyone else, so you can freely set the game to boot straight into a scene you are working on. The Solar2D Simulator creates it with every flag off when the game launches without it. Outside the Simulator a missing file means safe defaults (all flags false, normal boot). A key with an unknown name or a wrong type prints a warning and is ignored.
+Your PERSONAL testing flags. This file is gitignored and excluded from builds: it never affects anyone else, so you can freely set the game to boot straight into a scene you are working on. The Solar2D Simulator creates it with the defaults below the first time you run the game, and only the Simulator reads it. A key with an unknown name or a wrong type prints a warning and is ignored.
 
 | Field | Type | Default | Effect |
 | --- | --- | --- | --- |
-| `debugMode` | boolean | false | Skips the launch screen and goes directly to `gotoScene`. On HTML5, also sends `print` output to the browser console. Sets the `_debugMode` global. |
+| `debugMode` | boolean | false | Skips the launch screen and goes directly to `gotoScene`. Sets the `_debugMode` global. |
 | `cleanLaunch` | boolean | false | Simulates a fresh install at launch: deletes `userdata.json` and every file in the `saves/` folder. |
 | `muteGame` | boolean | false | Sets master volume to zero at launch. |
-| `gotoScene` | string | (startScene) | The scene name (without `scenes.`) that `debugMode` boots into. |
+| `gotoScene` | string | `"game"` | The scene name (without `scenes.`) that `debugMode` boots into. Without the key, `startScene`. |
 | `launchParams` | object | `{}` | Custom values passed to the first scene as `event.params.launchParams`. |
 
 ## Scene flow
