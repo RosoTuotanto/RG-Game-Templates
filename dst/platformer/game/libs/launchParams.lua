@@ -1,59 +1,81 @@
--- Per-developer launch parameters, loaded from data/launchParams.json.
---
--- That file is gitignored and excluded from device builds on purpose: it is
--- each developer's private testing configuration (skip the launch screen,
--- jump straight into a scene, mute the game, etc.) and must never change the
--- game for anyone else. When the file does not exist, the defaults below are
--- used. See data/launchParams.example.json and the README for the fields.
+-- Per-developer testing flags from data/launchParams.json (see game/README.md).
+
+local launchParams = {}
+
+-- Builds exclude data/launchParams.json, so only the Simulator reads it.
+if system.getInfo( "environment" ) ~= "simulator" then
+	return launchParams
+end
+
+----------------------------------------------------------------------------------
+-- Libraries, classes, scripts, configs, etc.
 
 local json = require("json")
 
-local launchParams = {
-	debugMode = false,
-	cleanLaunch = false,
-	muteGame = false,
-	gotoScene = nil,
-	launchParams = {},
+----------------------------------------------------------------------------------
+-- Forward declarations & variables
+
+local defaultJSON = [[
+{
+	"debugMode": false,
+	"cleanLaunch": false,
+	"muteGame": false,
+	"gotoScene": "game",
+	"launchParams": {}
 }
+]]
 
-local expectedTypes = {
-	debugMode = "boolean",
-	cleanLaunch = "boolean",
-	muteGame = "boolean",
-	gotoScene = "string",
-	launchParams = "table",
-}
+----------------------------------------------------------------------------------
+-- Private functions
 
--- pathForFile with an empty string returns the resource directory path
--- without printing a missing file warning to the console.
-local resourceDirectory = system.pathForFile( "", system.ResourceDirectory )
+local function createFile( filePath )
+	local file, errorMessage = io.open( filePath, "w" )
 
--- On Android the resources are packed inside the app, so the resource directory has
--- no path and the game uses the default launch parameters.
-local file = nil
-if resourceDirectory then
-	file = io.open( resourceDirectory .. "/data/launchParams.json", "r" )
+	if not file then
+		print( "WARNING: could not create data/launchParams.json (" .. tostring( errorMessage ) .. ")." )
+		return
+	end
+
+	file:write( defaultJSON )
+	file:close()
 end
 
-if file then
-	local contents = file:read( "*a" )
-	file:close()
+----------------------------------------------------------------------------------
+-- Loading
 
-	local data, _, errorMessage = json.decode( contents )
-	if type( data ) ~= "table" then
-		print( "WARNING: data/launchParams.json contains invalid JSON (" .. tostring( errorMessage ) .. "). Using default launch parameters." )
+-- An empty filename returns the folder path without a missing file warning.
+local filePath = system.pathForFile( "", system.ResourceDirectory ) .. "/data/launchParams.json"
+local fileJSON = defaultJSON
+
+local file = io.open( filePath, "r" )
+if file then
+	fileJSON = file:read( "*a" )
+	file:close()
+else
+	createFile( filePath )
+end
+
+local values, _, errorMessage = json.decode( fileJSON )
+if type( values ) ~= "table" then
+	print( "WARNING: data/launchParams.json contains invalid JSON (" .. tostring( errorMessage ) .. "). Using default launch parameters." )
+	return launchParams
+end
+
+-- Each value must have the same type as the key's value in defaultJSON.
+local defaults = json.decode( defaultJSON )
+
+for key, value in pairs( values ) do
+	local expectedType = type( defaults[key] )
+
+	if expectedType == "nil" then
+		print( "WARNING: data/launchParams.json contains an unknown key: \"" .. key .. "\"." )
+	elseif type( value ) ~= expectedType then
+		print( "WARNING: data/launchParams.json key \"" .. key .. "\" should be a " .. expectedType .. ", got " .. type( value ) .. ". Ignoring it." )
 	else
-		for key, value in pairs( data ) do
-			local expected = expectedTypes[key]
-			if not expected then
-				print( "WARNING: data/launchParams.json contains an unknown key: \"" .. tostring( key ) .. "\"." )
-			elseif type( value ) ~= expected then
-				print( "WARNING: data/launchParams.json key \"" .. key .. "\" should be a " .. expected .. ", got " .. type( value ) .. ". Ignoring it." )
-			else
-				launchParams[key] = value
-			end
-		end
+		launchParams[key] = value
 	end
 end
+
+----------------------------------------------------------------------------------
 
 return launchParams

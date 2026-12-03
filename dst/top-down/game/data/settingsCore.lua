@@ -13,6 +13,9 @@ return {
 	-- This should always be set to false during a game's development.
 	suppressErrors = false,
 
+	-- On HTML5, send print output to the browser's developer console. Turn on while testing an HTML5 build.
+	printToBrowserConsole = false,
+
 	-- Game uses pixel art and should use nearest neighbour scaling instead of linear.
 	usesPixelArt = false,
 
