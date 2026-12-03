@@ -39,8 +39,8 @@ return {
 	-- Launch screen (scenes/launchScreen.lua):
 
 	splashScreen = {
-		-- Logo image. Sizes and offsets are in physical pixels: the launch
-		-- screen scales them so that the logo looks the same on every device.
+		-- Logo image. Sizes and offsets are in content units, but the logo and footer
+		-- text never draw larger than their size here taken as screen pixels.
 		logoFilename = "assets/images/launchScreen/RosoGamesWhiteWeb.png",
 		logoWidth = 213,
 		logoHeight = 269,

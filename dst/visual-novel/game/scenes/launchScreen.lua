@@ -22,16 +22,9 @@ function scene:create( event )
 	local sceneParams = event.params or {}
 	customParams = sceneParams.launchParams
 
-	-- Scale factor to convert pixel sizes to content units, ensuring
-	-- assets render at consistent physical size regardless of config.lua.
-	-- In landscape, pixelWidth maps to actualContentHeight (the longer content dimension).
-	-- In portrait, pixelWidth maps to actualContentWidth (the shorter content dimension).
-	local pixelScale
-	if display.pixelWidth >= display.pixelHeight then
-		pixelScale = display.actualContentHeight / display.pixelWidth
-	else
-		pixelScale = display.actualContentWidth / display.pixelWidth
-	end
+	-- Once a content unit is larger than a screen pixel, sizes are capped at the same number of
+	-- pixels, so the logo and footer never draw larger than their configured size in pixels.
+	local sizeScale = math.min( 1, display.contentScaleX )
 
 	-- Create the logo image (if defined).
 	local filename = splash.logoFilename
@@ -39,7 +32,7 @@ function scene:create( event )
 		local width = splash.logoWidth or splash.logoHeight or 100
 		local height = splash.logoHeight or width
 
-		local logo = display.newImageRect( logoGroup, filename, width * pixelScale, height * pixelScale )
+		local logo = display.newImageRect( logoGroup, filename, width * sizeScale, height * sizeScale )
 		logo.x, logo.y = screen.centerX + (splash.logoOffsetX or 0), screen.centerY + (splash.logoOffsetY or 0)
 		logo.anchorX = splash.logoAnchorX or 0.5
 		logo.anchorY = splash.logoAnchorY or 0.5
@@ -65,7 +58,7 @@ function scene:create( event )
 		y = screen.maxY + (splash.textOffsetY or 0),
 		width = splash.textWidth or screen.width,
 		font = settings.fonts.bold,
-		fontSize = (splash.fontSize or 20) * pixelScale,
+		fontSize = (splash.fontSize or 20) * sizeScale,
 		align = splash.textAlign or "right"
 	} )
 	footer.anchorX = splash.textAnchorX or 0.5
